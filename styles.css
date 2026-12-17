@@ -379,15 +379,23 @@ progress::-moz-progress-bar {
   background: #fff7df;
 }
 
-.hint-picture::before {
+.hint-picture-art {
+  position: absolute;
+  inset: 0;
+  filter: blur(5px);
+}
+
+.hint-picture-art::before {
   position: absolute;
   inset: 0;
   content: "";
   background-image: var(--hint-image);
+  background-repeat: no-repeat;
   background-size: var(--hint-sheet-width) 300%;
   background-position: var(--hint-x) calc(var(--hint-row) * 50%);
-  filter: blur(var(--hint-blur, 6px));
-  transform: scale(1.08);
+  transform: scale(var(--hint-zoom, 1));
+  transform-origin: center;
+  transition: transform 200ms ease-out;
 }
 
 .feedback {
@@ -506,5 +514,9 @@ progress::-moz-progress-bar {
 @media (prefers-reduced-motion: reduce) {
   button {
     transition: none !important;
+  }
+
+  .hint-picture-art::before {
+    transition: none;
   }
 }

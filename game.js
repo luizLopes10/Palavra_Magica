@@ -41,8 +41,8 @@ const levels = {
       { word: "MICROSCÓPIO", clue: "Com minhas lentes, você pode enxergar coisas pequenas demais para ver a olho nu.", picture: "Um objeto azul com um braço curvo e uma base larga.", hintTile: [0, 2] },
       { word: "ESCORREGADOR", clue: "No parquinho, você sobe os meus degraus e desce sentado por uma rampa.", picture: "Uma rampa amarela com uma escada vermelha de um lado.", hintTile: [0, 3] },
       { word: "DINOSSAURO", clue: "Vivi na Terra há milhões de anos. Hoje, cientistas encontram meus ossos em fósseis.", picture: "Um animal verde com cabeça grande, patas dianteiras curtas e cauda comprida.", hintTile: [1, 0] },
-      { word: "VENTILADOR", clue: "Num dia quente, minhas pás giram atrás de uma grade para fazer o ar circular.", picture: "Um círculo azul com pás, apoiado sobre uma base.", hintTile: [1, 1] },
-      { word: "MOTOCICLETA", clue: "Tenho duas rodas, guidão e motor. Quem me pilota usa capacete.", picture: "Um veículo vermelho de duas rodas, visto de lado.", hintTile: [1, 2] },
+      { word: "VENTILADOR", clue: "Num dia quente, minhas pás giram atrás de uma grade para fazer o ar circular.", picture: "Um círculo azul com pás, apoiado sobre uma base.", hintTile: [1, 1], hintCrop: { left: 400, width: 344 } },
+      { word: "MOTOCICLETA", clue: "Tenho duas rodas, guidão e motor. Quem me pilota usa capacete.", picture: "Um veículo vermelho de duas rodas, visto de lado.", hintTile: [1, 2], hintCrop: { left: 744, width: 394 } },
       { word: "GRAMPEADOR", clue: "Quando você me aperta contra uma pilha de folhas, coloco um pequeno grampo para mantê-las juntas.", picture: "Um objeto roxo comprido, com uma abertura entre o topo e a base.", hintTile: [1, 3] },
     ],
   },
@@ -50,12 +50,15 @@ const levels = {
 
 const roundsPerGame = 4;
 const unusedPuzzles = new Map();
-const hintSheets = ["assets/dicas.png", "assets/dicas-extra.png"];
+const hintSheets = [
+  { file: "assets/dicas.png", width: 1536, columns: 4 },
+  { file: "assets/dicas-extra.png", width: 1536, columns: 4 },
+];
 const hintStages = [
-  { label: "Dica", blur: null },
-  { label: "Mais dica", blur: "6px" },
-  { label: "Mais dica", blur: "3px" },
-  { label: "Dica final", blur: "0px" },
+  { label: "Dica", zoom: null },
+  { label: "Mais dica", zoom: 2.4 },
+  { label: "Mais dica", zoom: 1.75 },
+  { label: "Dica final", zoom: 0.92 },
 ];
 
 const screens = [...document.querySelectorAll(".screen")];
@@ -168,9 +171,13 @@ function startRound() {
     return button;
   }));
 
-  const [sheet, column] = puzzle.hintTile;
-  hintPicture.style.setProperty("--hint-image", 'url("' + hintSheets[sheet] + '")');
-  hintPicture.style.setProperty("--hint-column", column);
+  const [sheetIndex, column] = puzzle.hintTile;
+  const sheet = hintSheets[sheetIndex];
+  const tileWidth = sheet.width / sheet.columns;
+  const crop = puzzle.hintCrop ?? { left: column * tileWidth, width: tileWidth };
+  hintPicture.style.setProperty("--hint-image", 'url("' + sheet.file + '")');
+  hintPicture.style.setProperty("--hint-sheet-width", sheet.width * 100 / crop.width + "%");
+  hintPicture.style.setProperty("--hint-x", crop.left * 100 / (sheet.width - crop.width) + "%");
   hintPicture.style.setProperty("--hint-row", level.hintRow);
   hintPicture.setAttribute("aria-label", puzzle.picture);
   updateHint();
@@ -180,9 +187,9 @@ function startRound() {
 
 function updateHint() {
   const stage = hintStages[hintStage];
-  const visible = stage.blur !== null;
+  const visible = stage.zoom !== null;
   hintPicture.hidden = !visible;
-  hintPicture.style.setProperty("--hint-blur", stage.blur ?? "");
+  hintPicture.style.setProperty("--hint-zoom", stage.zoom ?? 1);
   hint.textContent = stage.label;
   hint.setAttribute("aria-expanded", String(visible));
   hint.disabled = solved || hintStage === hintStages.length - 1;
